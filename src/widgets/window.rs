@@ -35,7 +35,7 @@ use crate::widgets::{LpEditWindow, LpImageView, LpImageWindow};
 const SHOW_WINDOW_AFTER: u64 = 2000;
 
 mod imp {
-    use std::cell::{Cell, RefCell};
+    use std::cell::Cell;
 
     use super::*;
 
@@ -72,8 +72,6 @@ mod imp {
         #[property(get, set)]
         wide_layout: Cell<bool>,
         #[property(get, set)]
-        layout_name: RefCell<String>,
-        #[property(get, set)]
         not_fullscreened: Cell<bool>,
     }
 
@@ -102,11 +100,11 @@ mod imp {
                 }
             });
 
-            // Only add shortcut since action is created by libadwaita
+            // Only add shortcut since action is created by GTK
             klass.add_binding_action(
                 gdk::Key::question,
                 gdk::ModifierType::CONTROL_MASK,
-                "app.shortcuts",
+                "win.show-help-overlay",
             );
         }
 

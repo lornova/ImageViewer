@@ -41,17 +41,7 @@ mime_types += [
   'image/svg+xml-compressed',
 ]
 
-# HEIF
-mime_types += [
-  'image/avif',
-  'image/heic',
-]
-
-# JXL
-mime_types += [
-  'image/jxl',
-]
-
+# The local Ubuntu build ships the image-rs and SVG loaders.
 conf = configuration_data()
 conf.set('APP_ID', app_id)
 conf.set('BIN_NAME', meson.project_name())

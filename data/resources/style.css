@@ -1,20 +1,10 @@
 @import 'edit.css';
 @import 'edit_crop.css';
 
-:root {
-  --osd-background-color: rgba(240, 240, 240, 0.75);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --osd-background-color: rgba(0, 0, 0, 0.65);
-  }
-}
-
 /* Overlay controls for prev/next and zoom */
 .osd-box {
   border-radius: 12px;
-  background-color: var(--osd-background-color);
+  background-color: alpha(@window_bg_color, 0.82);
   padding: 6px;
   margin: 18px;
 }
@@ -37,8 +27,8 @@
 }
 
 .fullscreen revealer:not(.raised) .fullscreen-osd {
-  color: rgba(255, 255, 255, 0.9);
-  background-color: var(--osd-background-color);
+  color: @window_fg_color;
+  background-color: alpha(@window_bg_color, 0.82);
 }
 
 shadow,
@@ -62,17 +52,17 @@ outline {
 
 /* Drag overlay */
 lpdragoverlay .overlay-status {
-  color: var(--accent-color);
-  background-color: color-mix(in srgb, var(--accent-bg-color) 8%, transparent);
+  color: @accent_color;
+  background-color: alpha(@accent_bg_color, 0.08);
   /* Same color for border as for icon and label */
   /* Probably due to a GTK bug, this currently does not give the exact same color */
-  border: 2px dashed color-mix(in srgb, currentColor var(--dim-opacity), transparent);
+  border: 2px dashed alpha(@accent_color, 0.55);
   border-radius: 2px;
   margin: 12px;
 }
 
 lpdragoverlay .overlay-status label {
-  opacity: var(--dim-opacity);
+  opacity: 0.55;
 }
 
 lpprintpreview {
@@ -96,16 +86,6 @@ dropdown.flat button:not(:hover) {
 dialog.error-details textview {
   background: none;
   color: inherit;
-}
-
-.bottom-properties {
-  box-shadow: 0 -1px var(--headerbar-darker-shade-color);
-}
-
-@media (prefers-contrast: more) {
-  .bottom-properties {
-    box-shadow: 0 -1px var(--border-color);
-  }
 }
 
 .error-message {

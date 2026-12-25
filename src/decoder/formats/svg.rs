@@ -150,7 +150,7 @@ impl Svg {
                                         tile_instructions.area.y() as u32,
                                     );
 
-                                    tiles.push_tile(tiling, position, frame.texture());
+                                    tiles.push_tile(tiling, position, texture(&frame));
                                 }
                                 Err(err) => {
                                     updater.send_error(err);
@@ -195,6 +195,6 @@ impl Svg {
         let frame_request = glycin::FrameRequest::new().scale(width as u32, height as u32);
         let frame = image.specific_frame(frame_request).await?;
 
-        Ok(frame.texture())
+        Ok(texture(&frame))
     }
 }

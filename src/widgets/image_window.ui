@@ -48,7 +48,7 @@
       </item>
       <item>
         <attribute name="label" translatable="yes">_Keyboard Shortcuts</attribute>
-        <attribute name="action">app.shortcuts</attribute>
+        <attribute name="action">win.show-help-overlay</attribute>
       </item>
       <item>
         <attribute name="label" translatable="yes">_About Image Viewer</attribute>
@@ -140,67 +140,20 @@
           </object>
         </child>
         <property name="content">
-          <object class="AdwMultiLayoutView">
-            <binding name="layout-name">
-              <lookup name="layout-name" type="LpWindow">
+          <object class="AdwOverlaySplitView" id="properties_split_view">
+            <property name="sidebar-position">end</property>
+            <property name="pin-sidebar">true</property>
+            <property name="min-sidebar-width">255</property>
+            <property name="show-sidebar" bind-source="properties_button" bind-property="active" bind-flags="bidirectional|sync-create" />
+            <binding name="collapsed">
+              <lookup name="narrow-layout" type="LpWindow">
                 <lookup name="root">LpImageWindow</lookup>
               </lookup>
             </binding>
-            <child>
-              <object class="AdwLayout">
-                <property name="name">wide</property>
-                <property name="content">
-                  <object class="AdwOverlaySplitView" id="properties_split_view">
-                    <property name="sidebar-position">end</property>
-                    <property name="min-sidebar-width">255</property>
-                    <property name="show-sidebar" bind-source="properties_button" bind-property="active" bind-flags="bidirectional|sync-create" />
-                    <property name="sidebar">
-                      <object class="AdwLayoutSlot">
-                        <property name="id">properties</property>
-                      </object>
-                    </property>
-                    <property name="content">
-                      <object class="AdwLayoutSlot">
-                        <property name="id">content</property>
-                      </object>
-                    </property>
-                  </object>
-                </property>
-              </object>
-            </child>
-            <child>
-              <object class="AdwLayout">
-                <property name="name">narrow</property>
-                <property name="content">
-                  <object class="GtkBox">
-                    <property name="orientation">vertical</property>
-                    <child>
-                      <object class="AdwLayoutSlot">
-                        <property name="id">content</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkRevealer">
-                        <property name="transition-type">slide-up</property>
-                        <property name="reveal-child" bind-source="properties_button" bind-property="active" bind-flags="bidirectional|sync-create" />
-                        <style>
-                          <class name="bottom-properties" />
-                        </style>
-                        <property name="child">
-                          <object class="AdwLayoutSlot">
-                            <property name="id">properties</property>
-                          </object>
-                        </property>
-                      </object>
-                    </child>
-                  </object>
-                </property>
-              </object>
-            </child>
-            <child type="properties">
+            <property name="sidebar">
               <object class="LpPropertiesView" id="properties_view" />
-            </child>
-            <child type="content">
+            </property>
+            <property name="content">
               <object class="LpDragOverlay" id="drag_overlay">
                 <property name="vexpand">true</property>
                 <property name="drop_target">drop_target</property>
@@ -254,7 +207,7 @@
                   </object>
                 </property>
               </object>
-            </child>
+            </property>
           </object>
         </property>
       </object>

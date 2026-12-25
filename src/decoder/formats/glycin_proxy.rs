@@ -85,7 +85,7 @@ impl Glycin {
                         position,
                         zoom_level: tiling::zoom_to_level(1.),
                         bleed: 0,
-                        texture: frame.texture(),
+                        texture: texture(&frame),
                     };
 
                     tiles.push_frame(tile, dimensions, delay);
@@ -102,7 +102,7 @@ impl Glycin {
                                     position,
                                     zoom_level: tiling::zoom_to_level(1.),
                                     bleed: 0,
-                                    texture: frame.texture(),
+                                    texture: texture(&frame),
                                 };
 
                                 tiles.push_frame(tile, dimensions, frame.delay().unwrap_or(delay));
@@ -121,7 +121,7 @@ impl Glycin {
                         position: (0, 0),
                         zoom_level: tiling::zoom_to_level(1.),
                         bleed: 0,
-                        texture: frame.texture(),
+                        texture: texture(&frame),
                     };
 
                     tiles.push(tile);

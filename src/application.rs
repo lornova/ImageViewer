@@ -28,6 +28,50 @@ use crate::config;
 use crate::deps::*;
 use crate::widgets::LpWindow;
 
+// Ubuntu 24.04's libadwaita knows the standard Yaru accents but misses
+// Yaru-nvidia. Use the selection and link colors from that GTK theme only.
+fn setup_yaru_accent() {
+    let Some(display) = gdk::Display::default() else {
+        return;
+    };
+    let settings = gio::Settings::new("org.gnome.desktop.interface");
+    let style = adw::StyleManager::default();
+    let provider = gtk::CssProvider::new();
+    gtk::style_context_add_provider_for_display(
+        &display,
+        &provider,
+        gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+    );
+
+    let refresh = move |settings: &gio::Settings, style: &adw::StyleManager| {
+        let theme = settings.string("gtk-theme");
+        if style.is_high_contrast() || !matches!(theme.as_str(), "Yaru-nvidia" | "Yaru-nvidia-dark")
+        {
+            provider.load_from_string("");
+            return;
+        }
+        let link = if style.is_dark() {
+            "#76b900"
+        } else {
+            "#446b00"
+        };
+        provider.load_from_string(&format!(
+            "@define-color accent_bg_color #76b900;
+             @define-color accent_fg_color white;
+             @define-color accent_color {link};"
+        ));
+    };
+    refresh(&settings, &style);
+    let update = refresh.clone();
+    settings.connect_changed(Some("gtk-theme"), move |settings, _| {
+        update(settings, &adw::StyleManager::default());
+    });
+    let update = refresh.clone();
+    let interface = settings.clone();
+    style.connect_dark_notify(move |style| update(&interface, style));
+    style.connect_high_contrast_notify(move |style| refresh(&settings, style));
+}
+
 mod imp {
     use super::*;
     use crate::widgets::LpShyBin;
@@ -73,11 +117,7 @@ mod imp {
             tracing::trace!("Startup");
             self.parent_startup();
 
-            // Force dark theme
-            self.obj()
-                .style_manager()
-                .set_color_scheme(adw::ColorScheme::PreferDark);
-
+            super::setup_yaru_accent();
             LpShyBin::ensure_type();
             gtk::Window::set_default_icon_name(config::APP_ID);
         }

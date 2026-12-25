@@ -32,7 +32,8 @@
                             <property name="valign">center</property>
                             <property name="spacing">18</property>
                             <child>
-                              <object class="AdwSpinner">
+                              <object class="GtkSpinner">
+                                <property name="spinning">true</property>
                                 <property name="width-request">64</property>
                                 <property name="height-request">64</property>
                               </object>

@@ -51,7 +51,13 @@
                 <property name="reveal-child">false</property>
                 <property name="transition-type">crossfade</property>
                 <child>
-                  <object class="AdwSpinner" id="spinner" />
+                  <object class="GtkSpinner" id="spinner">
+                    <property name="spinning">true</property>
+                    <property name="halign">center</property>
+                    <property name="valign">center</property>
+                    <property name="width-request">48</property>
+                    <property name="height-request">48</property>
+                  </object>
                 </child>
               </object>
             </child>

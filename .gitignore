@@ -4,3 +4,4 @@ _build/
 target
 .flatpak-builder
 .fenv
+/local/

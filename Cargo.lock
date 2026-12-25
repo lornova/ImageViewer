@@ -999,7 +999,6 @@ dependencies = [
  "futures-lite",
  "futures-timer",
  "futures-util",
- "gdk4",
  "gio",
  "gio-unix",
  "glib",
