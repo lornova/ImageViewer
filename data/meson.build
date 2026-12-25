@@ -41,7 +41,13 @@ mime_types += [
   'image/svg+xml-compressed',
 ]
 
-# The local Ubuntu build ships the image-rs and SVG loaders.
+# HEIF container formats supported by the private Glycin loader.
+mime_types += [
+  'image/avif',
+  'image/heic',
+  'image/heif',
+]
+
 conf = configuration_data()
 conf.set('APP_ID', app_id)
 conf.set('BIN_NAME', meson.project_name())
