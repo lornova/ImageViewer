@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a problem with the ImageViewer fork.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove personal paths and metadata from logs and screenshots.
+        For suspected security issues, see [SECURITY.md](https://github.com/lornova/ImageViewer/blob/main/SECURITY.md).
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce the problem?
+      description: Include the file format and any relevant actions or shortcuts.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the commit, Ubuntu release, CPU architecture and X11 or Wayland session.
+      placeholder: Paste the output of the commands in CONTRIBUTING.md.

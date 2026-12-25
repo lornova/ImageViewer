@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Use a private display and session bus so an existing viewer cannot intercept the file.
+# An existing viewer must not intercept the file or the application's bus name.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-exec xvfb-run -a -s '-screen 0 1280x900x24 -nolisten tcp' \
+state=$(mktemp -d)
+trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$state"' EXIT
+export XDG_RUNTIME_DIR="$state" XDG_CONFIG_HOME="$state/config"
+export XDG_DATA_HOME="$state/data" XDG_CACHE_HOME="$state/cache"
+export GSETTINGS_BACKEND=memory GDK_BACKEND=x11 GTK_A11Y=none GIO_USE_VFS=local
+export GSK_RENDERER=cairo
+xvfb-run -a -s '-screen 0 1280x900x24 -nolisten tcp' \
     dbus-run-session -- python3 tests/check-viewer.py

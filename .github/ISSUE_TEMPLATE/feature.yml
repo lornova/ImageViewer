@@ -1,0 +1,14 @@
+name: Feature request
+description: Suggest an improvement for ImageViewer.
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Describe a specific viewing or editing task and where you get stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How would you like ImageViewer to behave?

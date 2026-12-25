@@ -10,4 +10,5 @@ Categories=GNOME;GTK;Graphics;2DGraphics;RasterGraphics;Viewer;
 MimeType=@MIME_TYPES@
 Keywords=Picture;Photo;Graphics;Loupe;AVIF;
 StartupNotify=true
+StartupWMClass=imageviewer
 X-Purism-FormFactor=Workstation;Mobile;

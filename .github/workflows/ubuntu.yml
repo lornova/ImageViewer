@@ -1,0 +1,39 @@
+name: Ubuntu 24.04
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ubuntu-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      JOBS: "2"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          xargs sudo apt-get install -y --no-install-recommends < build-aux/ubuntu-packages.txt
+          sudo apt-get install -y --no-install-recommends dbus-daemon python3-pil xauth xvfb
+          rustup toolchain install stable --profile minimal
+          rustup override set stable
+          rustc --version
+      - name: Build ImageViewer and run Meson checks
+        run: ./build
+      - name: Check AVIF rendering on a virtual display
+        run: ./tests/smoke
+      - name: Check for changes to tracked source files
+        run: git diff --exit-code HEAD
