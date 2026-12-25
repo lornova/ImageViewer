@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>@APP_ID@</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>ImageViewer</name>
+  <developer id="it.lornova">
+    <name>ImageViewer contributors</name>
+  </developer>
+  <summary>View photos and make quick edits on Ubuntu</summary>
+  <description>
+    <p>Browse images, inspect metadata and zoom into details. Open AVIF and HEIC files or crop, rotate and flip JPEG and PNG images.</p>
+    <p>ImageViewer is an independent fork of GNOME Loupe for Ubuntu 24.04.</p>
+  </description>
+  <url type="homepage">https://github.com/lornova/ImageViewer</url>
+  <url type="bugtracker">https://github.com/lornova/ImageViewer/issues</url>
+  <url type="vcs-browser">https://github.com/lornova/ImageViewer</url>
+  <url type="contribute">https://github.com/lornova/ImageViewer/blob/main/CONTRIBUTING.md</url>
+
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+
+  <launchable type="desktop-id">@APP_ID@.desktop</launchable>
+  <provides>
+    <binary>@BIN_NAME@</binary>
+  </provides>
+
+  <translation type="gettext">@BIN_NAME@</translation>
+  <content_rating type="oars-1.1" />
+
+  <branding>
+    <color type="primary" scheme_preference="light">#eb77bc</color>
+    <color type="primary" scheme_preference="dark">#944a76</color>
+  </branding>
+  <custom>
+    <value key="GnomeSoftware::key-colors">[(208, 105, 167)]</value>
+    <value key="Purism::form_factor">mobile</value>
+  </custom>
+
+  <categories>
+    <category>Graphics</category>
+    <category>Viewer</category>
+    <category>GTK</category>
+    <category>GNOME</category>
+  </categories>
+
+  <releases>
+    <release version="51.2" type="development" date="2026-12-25">
+      <description>
+        <p>Initial Ubuntu 24.04 backport of Loupe 51.2 with private Glycin loaders and AVIF support.</p>
+      </description>
+    </release>
+  </releases>
+</component>

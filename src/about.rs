@@ -29,13 +29,12 @@ pub async fn dialog() -> adw::AboutDialog {
     // an object and set all relevant properties very
     // easily in a way that's idiomatic to Rust.
     adw::AboutDialog::builder()
-        .application_name(gettext("Image Viewer"))
+        .application_name("ImageViewer")
         .application_icon(config::APP_ID)
         .version(config::VERSION)
-        .developer_name(gettext("The GNOME Project"))
-        .website("https://apps.gnome.org/Loupe/")
-        .issue_url("https://gitlab.gnome.org/GNOME/loupe/-/issues/")
-        .support_url("https://discourse.gnome.org/tag/loupe")
+        .developer_name("ImageViewer contributors · Based on GNOME Loupe")
+        .website("https://github.com/lornova/ImageViewer")
+        .issue_url("https://github.com/lornova/ImageViewer/issues")
         .developers([
             "Christopher Davis <christopherdavis@gnome.org>",
             "Sophie Herold <sophieherold@gnome.org>",

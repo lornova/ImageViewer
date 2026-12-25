@@ -1,7 +1,13 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
 set -eu
-prefix=$(CDPATH= cd -- "$(dirname -- "$0")/local" && pwd)
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+prefix="$root/local"
+if [ ! -x "$prefix/bin/imageviewer" ]; then
+    echo "ImageViewer has not been built. Run ./build in $root first." >&2
+    exit 1
+fi
 export XDG_DATA_DIRS="$prefix/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 export GSETTINGS_SCHEMA_DIR="$prefix/share/glib-2.0/schemas"
 export GLYCIN_DATA_DIR="$prefix/share"
-exec "$prefix/bin/loupe" "$@"
+exec "$prefix/bin/imageviewer" "$@"

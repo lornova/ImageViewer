@@ -93,10 +93,7 @@ impl LpErrorDetails {
             }
         ));
 
-        let issue_uri = match type_ {
-            ErrorType::Loader => "https://gitlab.gnome.org/GNOME/glycin/-/issues",
-            ErrorType::General => "https://gitlab.gnome.org/GNOME/loupe/-/issues",
-        };
+        let issue_uri = "https://github.com/lornova/ImageViewer/issues";
 
         imp.report.connect_clicked(glib::clone!(
             #[weak]

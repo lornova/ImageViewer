@@ -161,7 +161,7 @@ impl LpApplication {
         glib::Object::builder()
             .property("application-id", config::APP_ID)
             .property("flags", gio::ApplicationFlags::HANDLES_OPEN)
-            .property("resource-base-path", "/org/gnome/Loupe")
+            .property("resource-base-path", "/it/lornova/ImageViewer")
             .build()
     }
 
@@ -204,7 +204,7 @@ impl LpApplication {
             .map(|w| gtk::prelude::WidgetExt::display(&w).app_launch_context());
         glib::spawn_future_local(async move {
             if let Err(e) =
-                gio::AppInfo::launch_default_for_uri_future("help:loupe", context.as_ref()).await
+                gio::AppInfo::launch_default_for_uri_future("help:imageviewer", context.as_ref()).await
             {
                 tracing::error!("Failed to launch help: {}", e.message());
             }

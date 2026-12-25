@@ -1,7 +1,7 @@
 build_root = meson.project_build_root()
 source_root = meson.project_source_root()
 
-cargo_options = ['--manifest-path', source_root / 'Cargo.toml']
+cargo_options = ['--locked', '--manifest-path', source_root / 'Cargo.toml']
 cargo_options += ['--target-dir', build_root / 'src']
 cargo_options += ['--profile', profile]
 

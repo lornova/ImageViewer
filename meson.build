@@ -1,8 +1,8 @@
 project(
-  'loupe',
+  'imageviewer',
   'rust',
   version: '51.2',
-  meson_version: '>= 0.59.0',
+  meson_version: '>= 1.2.0',
   default_options: [
     'warning_level=2',
   ],
@@ -36,7 +36,7 @@ endif
 
 prefix = get_option('prefix')
 
-app_id = 'org.gnome.Loupe@0@'.format(get_option('app_id_suffix'))
+app_id = 'it.lornova.ImageViewer@0@'.format(get_option('app_id_suffix'))
 profile = get_option('profile')
 version = meson.project_version() + version_suffix
 localedir = prefix / get_option('localedir')

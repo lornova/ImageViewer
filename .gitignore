@@ -5,3 +5,14 @@ target
 .flatpak-builder
 .fenv
 /local/
+
+# Local configuration, editor state and packaging output
+.env
+.env.*
+.idea/
+*.swp
+*~
+__pycache__/
+*.deb
+*.flatpak
+/dist/

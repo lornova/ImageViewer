@@ -1,5 +1,8 @@
 [package]
-name = "loupe"
+name = "imageviewer"
+description = "A native GTK 4 image viewer for Ubuntu 24.04, based on Loupe"
+repository = "https://github.com/lornova/ImageViewer"
+publish = false
 version = "51.2.0"
 edition = "2024"
 rust-version = "1.93"

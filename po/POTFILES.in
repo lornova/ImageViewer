@@ -1,6 +1,6 @@
-data/org.gnome.Loupe.desktop.in.in
-data/org.gnome.Loupe.gschema.xml.in
-data/org.gnome.Loupe.metainfo.xml.in.in
+data/it.lornova.ImageViewer.desktop.in.in
+data/it.lornova.ImageViewer.gschema.xml.in
+data/it.lornova.ImageViewer.metainfo.xml.in.in
 data/resources/gtk/help-overlay.ui
 src/about.rs
 src/application.rs

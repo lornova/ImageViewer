@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+cd -- "$(dirname -- "$0")"
+root=$(pwd -P)
+prefix="$root/local"
+out="$root/_build"
+jobs=${JOBS:-$(nproc)}
+if (( jobs > 12 )); then jobs=12; fi
+export CARGO_BUILD_JOBS="$jobs"
+export CARGO_PROFILE_RELEASE_LTO=false CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+export CARGO_PROFILE_RELEASE_OPT_LEVEL=2
+export CARGO_HOME="${CARGO_HOME:-$out/cargo}"
+mkdir -p "$out" "$CARGO_HOME"
+export CARGO_HOME="$(realpath "$CARGO_HOME")"
+
+for tool in git meson ninja cmake pkg-config cargo rustc g++ bwrap msgfmt itstool python3 desktop-file-validate; do
+    command -v "$tool" >/dev/null || { echo "Missing $tool. See README.md for Ubuntu packages." >&2; exit 1; }
+done
+pkg-config --print-errors --exists 'gtk4 >= 4.14' 'libadwaita-1 >= 1.5' gweather4 \
+    libseccomp librsvg-2.0 aom dav1d libde265
+
+# Check immutable revisions before executing any dependency build scripts.
+checkout() {
+    local dir="$out/$1" url=$2 tag=$3 revision=$4
+    if [[ ! -d "$dir/.git" ]]; then
+        git clone --quiet --depth 1 --branch "$tag" "$url" "$dir"
+    fi
+    if [[ $(git -C "$dir" rev-parse HEAD) != "$revision" ]] ||
+       [[ -n $(git -C "$dir" status --porcelain --ignore-submodules=all) ]]; then
+        echo "Unexpected revision or edits in $dir. Move it aside and rebuild." >&2
+        exit 1
+    fi
+}
+checkout libheif https://github.com/strukturag/libheif.git v1.23.7 12a259a5882dd99d45ec5fc77e296a3b620d1e2e
+checkout glycin https://gitlab.gnome.org/GNOME/glycin.git 2.2.6 99d38215dc3034360f66efb14f1bba881bd7b6f1
+
+# Meson uses a separate Cargo home for each project. Share the downloaded crates.
+host=$(rustc -vV | sed -n 's/^host: //p')
+for manifest in "$root/Cargo.toml" "$out/glycin/Cargo.toml"; do
+    cargo fetch --locked --target "$host" --manifest-path "$manifest"
+done
+export CARGO_NET_OFFLINE=true
+build_project() {
+    local source=$1 dir=$2
+    shift 2
+    local setup=()
+    if [[ -f "$dir/build.ninja" ]]; then setup+=(--reconfigure); fi
+    meson setup "${setup[@]}" "$dir" "$source" --prefix="$prefix" "$@"
+    if [[ ! -e "$dir/cargo-home" ]]; then
+        ln -s "$CARGO_HOME" "$dir/cargo-home"
+    fi
+    meson compile -C "$dir" -j "$jobs"
+    meson install --no-rebuild --quiet -C "$dir"
+}
+
+(
+    source "$root/build-aux/noble-heif.sh"
+    build_private_heif "$prefix" "$out" "$jobs"
+    build_project "$out/glycin" "$out/loaders" \
+        -Dlibglycin=false -Dlibglycin-gtk4=false -Dglycin-thumbnailer=false \
+        -Dtests=false -Dloaders=glycin-image-rs,glycin-svg,glycin-heif -Dlto=false
+    configure_private_heif "$prefix"
+    install -Dm644 "$out/glycin/LICENSE-MPL-2.0" "$prefix/share/doc/glycin/LICENSE-MPL-2.0"
+    install -Dm644 "$out/glycin/LICENSE-LGPL-2.1" "$prefix/share/doc/glycin/LICENSE-LGPL-2.1"
+)
+build_project "$root" "$out/viewer" -Dx11=enabled
+meson test --no-rebuild -C "$out/viewer" --print-errorlogs
+python3 build-aux/desktop-entry.py
+desktop-file-validate "$prefix/it.lornova.ImageViewer.desktop"
+echo "ImageViewer is ready. Run ./run [image ...]"

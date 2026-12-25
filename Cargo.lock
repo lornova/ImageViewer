@@ -1438,6 +1438,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "imageviewer"
+version = "51.2.0"
+dependencies = [
+ "anyhow",
+ "arc-swap",
+ "ashpd",
+ "async-channel",
+ "async-lock",
+ "cairo-rs",
+ "chrono",
+ "gettext-rs",
+ "gettext-sys",
+ "gio",
+ "glycin",
+ "gtk4",
+ "gufo",
+ "gvdb-macros",
+ "indexmap",
+ "libadwaita",
+ "libc",
+ "libgweather",
+ "moxcms",
+ "strum",
+ "thiserror",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "indexmap"
 version = "2.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1633,35 +1662,6 @@ name = "log"
 version = "0.4.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6"
-
-[[package]]
-name = "loupe"
-version = "51.2.0"
-dependencies = [
- "anyhow",
- "arc-swap",
- "ashpd",
- "async-channel",
- "async-lock",
- "cairo-rs",
- "chrono",
- "gettext-rs",
- "gettext-sys",
- "gio",
- "glycin",
- "gtk4",
- "gufo",
- "gvdb-macros",
- "indexmap",
- "libadwaita",
- "libc",
- "libgweather",
- "moxcms",
- "strum",
- "thiserror",
- "tracing",
- "tracing-subscriber",
-]
 
 [[package]]
 name = "malloc_buf"

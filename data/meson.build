@@ -56,8 +56,8 @@ conf.set('MIME_TYPES', ';'.join(mime_types) + ';')
 
 desktop_file = i18n.merge_file(
   input: configure_file(
-    input: 'org.gnome.Loupe.desktop.in.in',
-    output: 'org.gnome.Loupe.desktop.in',
+    input: 'it.lornova.ImageViewer.desktop.in.in',
+    output: 'it.lornova.ImageViewer.desktop.in',
     configuration: conf,
   ),
   output: '@0@.desktop'.format(app_id),
@@ -68,7 +68,7 @@ desktop_file = i18n.merge_file(
 )
 
 configure_file(
-  input: 'org.gnome.Loupe.service.in',
+  input: 'it.lornova.ImageViewer.service.in',
   output: '@0@.service'.format(app_id),
   configuration: conf,
   install: true,
@@ -82,8 +82,8 @@ endif
 
 appstream_file = i18n.merge_file(
   input: configure_file(
-    input: 'org.gnome.Loupe.metainfo.xml.in.in',
-    output: 'org.gnome.Loupe.metainfo.xml.in',
+    input: 'it.lornova.ImageViewer.metainfo.xml.in.in',
+    output: 'it.lornova.ImageViewer.metainfo.xml.in',
     configuration: conf,
   ),
   output: '@0@.metainfo.xml'.format(app_id),
@@ -108,9 +108,10 @@ subdir('icons')
 # GSchema
 gschema_conf = configuration_data()
 gschema_conf.set('app-id', app_id)
+gschema_conf.set('settings-path', '/' + app_id.replace('.', '/') + '/')
 gschema_conf.set('gettext-package', meson.project_name())
 configure_file(
-  input: 'org.gnome.Loupe.gschema.xml.in',
+  input: 'it.lornova.ImageViewer.gschema.xml.in',
   output: '@0@.gschema.xml'.format(app_id),
   configuration: gschema_conf,
   install: true,
@@ -121,5 +122,5 @@ configure_file(
 test(
   'validate-gschema',
   glib_compile_schemas,
-  args: ['--strict', '--dry-run', meson.current_source_dir()],
+  args: ['--strict', '--dry-run', meson.current_build_dir()],
 )

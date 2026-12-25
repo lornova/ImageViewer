@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Use a private display and session bus so an existing viewer cannot intercept the file.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+exec xvfb-run -a -s '-screen 0 1280x900x24 -nolisten tcp' \
+    dbus-run-session -- python3 tests/check-viewer.py
