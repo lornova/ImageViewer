@@ -2,7 +2,7 @@
 
 A native GTK 4 image viewer for Ubuntu 24.04 LTS. ImageViewer brings [GNOME Loupe 51.2](https://gitlab.gnome.org/GNOME/loupe/-/tree/gnome-51) to the GTK 4.14 and libadwaita 1.5 libraries shipped with Ubuntu’s GNOME 46 desktop.
 
-Open AVIF and HEIC photos, browse a folder with the arrow keys, press **F9** to inspect metadata, or press **E** to crop, rotate and flip a JPEG or PNG. The app follows the desktop’s light and dark preferences and supports Yaru’s NVIDIA accent.
+Open AVIF and HEIC photos, browse a folder with the arrow keys, press **F9** to inspect metadata, or press **E** to crop, rotate and flip an AVIF, JPEG or PNG. The app follows the desktop’s light and dark preferences and supports Yaru’s NVIDIA accent.
 
 ![ImageViewer displaying the bundled AVIF test pattern and its properties in Ubuntu’s dark theme](docs/imageviewer.png)
 
@@ -36,10 +36,12 @@ ImageViewer uses its own application ID and preferences under `it.lornova.ImageV
 | --- | --- |
 | View photos | AVIF, HEIC, JPEG, PNG, WebP, TIFF and more |
 | View animations and vectors | GIF, APNG and SVG |
-| Crop, rotate and flip | JPEG and PNG |
+| Crop, rotate and flip | JPEG and PNG, plus AVIF with export to JPEG or PNG |
 | Color handling | ICC conversion to sRGB. GTK 4.14 limits HDR and wide-gamut display. |
 
-Editing existing AVIF and HEIC files and viewing JPEG XL are currently unsupported. The native build has been tested on Ubuntu 24.04.5 LTS on ARM64 with X11. See [build and test notes](docs/build.md) for the automated AVIF check and troubleshooting.
+After editing an AVIF, press **Ctrl+S** and choose **Save as JPEG** or **Save as PNG**. The original AVIF stays unchanged. PNG preserves transparency. JPEG uses a white background. Both formats save a single frame without the original photo metadata.
+
+Editing HEIC files and viewing JPEG XL are currently unsupported. The native build has been tested on Ubuntu 24.04.5 LTS on ARM64 with X11. See [build and test notes](docs/build.md) for the automated AVIF check and troubleshooting.
 
 ## Project and license
 

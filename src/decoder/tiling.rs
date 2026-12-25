@@ -160,6 +160,15 @@ impl FrameBuffer {
         self.images.front()?.original_dimensions
     }
 
+    /// Full-resolution pixels of the current frame for non-tiled images.
+    pub fn full_texture(&self) -> Option<gdk::Texture> {
+        let layer = self.images.front()?.tile_layers.get(&zoom_to_level(1.))?;
+        if !matches!(layer.covering, Covering::Simple) {
+            return None;
+        }
+        Some(layer.tiles.get(&(0, 0))?.texture.clone())
+    }
+
     pub fn set_update_sender(&mut self, sender: UpdateSender) {
         self.update_sender = Some(sender);
     }

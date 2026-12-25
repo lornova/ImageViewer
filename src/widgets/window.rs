@@ -287,9 +287,14 @@ impl LpWindow {
         if let Some(image) = self.image_view().current_image() {
             let edit_child = &*self.imp().edit_window_child;
 
-            edit_child.set_child(Some(&LpEditWindow::new(image)));
+            let editor = LpEditWindow::new(image);
+            edit_child.set_child(Some(&editor));
             self.imp().stack.set_visible_child(edit_child);
             self.set_fullscreened(false);
+            // The crop, rotation and flip shortcuts belong to the crop widget.
+            editor
+                .edit_crop()
+                .child_focus(gtk::DirectionType::TabForward);
         } else {
             tracing::error!("Can't open image editor since no current image exists");
         }

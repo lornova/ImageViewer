@@ -27,6 +27,7 @@ use glycin::Operations;
 use super::LpImage;
 use super::edit::LpEditCrop;
 use crate::deps::*;
+use crate::editing::export::Format;
 use crate::util::ErrorType;
 use crate::util::gettext::*;
 use crate::util::root::ParentWindow;
@@ -60,6 +61,8 @@ mod imp {
         #[property(get, construct_only)]
         pub has_unsaved_changes: Cell<bool>,
 
+        pub(super) export_only: Cell<bool>,
+
         /// Whether the original file can be trashed
         pub(super) can_trash: Cell<bool>,
 
@@ -76,13 +79,25 @@ mod imp {
         fn class_init(klass: &mut Self::Class) {
             Self::bind_template(klass);
 
-            klass.install_action("edit.save-copy", None, |obj, _, _| {
-                glib::spawn_future_local(glib::clone!(
-                    #[weak]
-                    obj,
-                    async move { obj.imp().save_copy().await }
-                ));
-            });
+            for (action, format) in [
+                ("edit.save-copy", None),
+                ("edit.export-jpeg", Some(Format::Jpeg)),
+                ("edit.export-png", Some(Format::Png)),
+            ] {
+                klass.install_action(action, None, move |obj, _, _| {
+                    if obj.imp().export_only.get() && format.is_none() {
+                        obj.imp().save.popup();
+                        return;
+                    }
+                    glib::spawn_future_local(glib::clone!(
+                        #[weak]
+                        obj,
+                        async move {
+                            let _ = obj.imp().save_copy(format).await;
+                        }
+                    ));
+                });
+            }
 
             klass.install_action("edit.save-overwrite", None, |obj, _, _| {
                 glib::spawn_future_local(glib::clone!(
@@ -111,22 +126,35 @@ mod imp {
 
             let obj = self.obj();
 
-            glib::spawn_future_local(glib::clone!(
-                #[weak]
-                obj,
-                async move {
-                    let can_trash = obj.original_image().can_trash().await;
-                    obj.imp().can_trash.replace(can_trash);
-                    obj.action_set_enabled("edit.save-overwrite", can_trash);
-                }
-            ));
+            self.export_only.set(obj.original_image().export_only());
+            let save_action = if self.export_only.get() {
+                let menu = gio::Menu::new();
+                menu.append(Some(&gettext("Save as _JPEG…")), Some("edit.export-jpeg"));
+                menu.append(Some(&gettext("Save as _PNG…")), Some("edit.export-png"));
+                self.save.set_menu_model(Some(&menu));
+                "edit.save-copy"
+            } else {
+                glib::spawn_future_local(glib::clone!(
+                    #[weak]
+                    obj,
+                    async move {
+                        let can_trash = obj.original_image().can_trash().await;
+                        obj.imp().can_trash.set(can_trash);
+                        obj.action_set_enabled(
+                            "edit.save-overwrite",
+                            can_trash && obj.imp().is_save_sensitive(),
+                        );
+                    }
+                ));
+                "edit.save-overwrite"
+            };
 
             self.shortcut_controller.add_shortcut(gtk::Shortcut::new(
                 Some(gtk::KeyvalTrigger::new(
                     gdk::Key::S,
                     gdk::ModifierType::CONTROL_MASK,
                 )),
-                Some(gtk::NamedAction::new("edit.save-overwrite")),
+                Some(gtk::NamedAction::new(save_action)),
             ));
 
             self.shortcut_controller.add_shortcut(gtk::Shortcut::new(
@@ -182,81 +210,105 @@ mod imp {
             });
         }
 
-        async fn save_copy(&self) {
+        pub(super) async fn save_copy(&self, format: Option<Format>) -> Result<(), ()> {
             let obj = self.obj();
             self.save.popdown();
 
-            if let Some(current_file) = obj.original_image().file() {
-                let cancellable = gio::Cancellable::new();
-                if let Some(old_cancellable) =
-                    self.save_cancellable.replace(Some(cancellable.clone()))
-                {
-                    old_cancellable.cancel();
-                }
+            if self.export_only.get() != format.is_some() {
+                return Err(());
+            }
+            let current_file = obj.original_image().file().ok_or(())?;
+            let cancellable = gio::Cancellable::new();
+            if let Some(old_cancellable) = self.save_cancellable.replace(Some(cancellable.clone()))
+            {
+                old_cancellable.cancel();
+            }
 
-                let file_dialog = gtk::FileDialog::new();
-
-                let suggested_file = if let Some(path) = current_file.path() {
-                    if let Some(basename) = path.file_stem() {
-                        let mut suggested_file = None;
-                        for i in 1..20 {
-                            let mut new_path = path.clone();
-                            let mut new_filename = basename.to_os_string();
-
-                            // Translators: Filename suffix, {} is replaced by a number
-                            new_filename.push(ngettext(" (Edited)", " (Edited {})", i));
-
-                            if let Some(ext) = path.extension() {
-                                new_filename.push(".");
-                                new_filename.push(ext);
-                            }
-
-                            new_path.set_file_name(new_filename);
-
-                            let file = gio::File::for_path(&new_path);
-                            let file_exists = file
-                                .query_info_future(
-                                    gio::FILE_ATTRIBUTE_STANDARD_NAME,
-                                    gio::FileQueryInfoFlags::NONE,
-                                    glib::Priority::DEFAULT,
-                                )
-                                .await
-                                .is_ok();
-
-                            if !file_exists {
-                                suggested_file = Some(file);
-                                break;
-                            }
-                        }
-
-                        suggested_file.unwrap_or_else(|| current_file.clone())
-                    } else {
-                        current_file.clone()
+            let file_dialog = gtk::FileDialog::new();
+            if let Some(format) = format {
+                let filter = gtk::FileFilter::new();
+                filter.add_mime_type(format.mime_type());
+                let filters = gio::ListStore::new::<gtk::FileFilter>();
+                filters.append(&filter);
+                file_dialog.set_filters(Some(&filters));
+                file_dialog.set_default_filter(Some(&filter));
+            }
+            if let (Some(parent), Some(basename)) = (current_file.parent(), current_file.basename())
+                && let Some(stem) = basename.file_stem()
+            {
+                let extension = format
+                    .map(|f| std::ffi::OsStr::new(f.extension()))
+                    .or_else(|| basename.extension());
+                for i in 1..=20 {
+                    let mut name = stem.to_os_string();
+                    // Translators: Filename suffix, {} is replaced by a number
+                    name.push(ngettext(" (Edited)", " (Edited {})", i));
+                    if let Some(ext) = extension {
+                        name.push(".");
+                        name.push(ext);
                     }
-                } else {
-                    current_file.clone()
-                };
-
-                file_dialog.set_initial_file(Some(&suggested_file));
-
-                match file_dialog.save_future(obj.try_window().as_ref()).await {
-                    Err(err) => {
-                        tracing::error!("{}", err);
-                    }
-                    Ok(new_file) => {
-                        if self
-                            .save(current_file, new_file.clone(), cancellable.clone())
+                    let file = parent.child(name);
+                    if i == 20
+                        || file
+                            .query_info_future(
+                                gio::FILE_ATTRIBUTE_STANDARD_NAME,
+                                gio::FileQueryInfoFlags::NONE,
+                                glib::Priority::DEFAULT,
+                            )
                             .await
-                        {
-                            self.has_unsaved_changes.replace(false);
-                            obj.window_inspect(|w| w.show_specific_image(new_file));
-                        }
+                            .is_err()
+                    {
+                        file_dialog.set_initial_file(Some(&file));
+                        break;
                     }
                 }
             }
+
+            let new_file = file_dialog
+                .save_future(obj.try_window().as_ref())
+                .await
+                .map_err(|err| {
+                    if !err.matches(gtk::DialogError::Dismissed)
+                        && !err.matches(gtk::DialogError::Cancelled)
+                    {
+                        obj.window_show_error(
+                            &gettext("Failed to Save Image"),
+                            &err.to_string(),
+                            ErrorType::General,
+                        );
+                    }
+                })?;
+            if let Some(format) = format
+                && (new_file.equal(&current_file)
+                    || !new_file
+                        .basename()
+                        .is_some_and(|name| format.matches(&name)))
+            {
+                let message = match format {
+                    Format::Jpeg => {
+                        gettext("Choose a different file with a .jpg or .jpeg extension.")
+                    }
+                    Format::Png => gettext("Choose a different file with a .png extension."),
+                };
+                obj.window_show_toast(&message, adw::ToastPriority::High);
+                return Err(());
+            }
+
+            if !self
+                .save(current_file, new_file.clone(), format, cancellable)
+                .await
+            {
+                return Err(());
+            }
+            self.has_unsaved_changes.set(false);
+            obj.window_inspect(|w| w.show_specific_image(new_file));
+            Ok(())
         }
 
         pub(super) async fn save_overwrite(&self) -> Result<(), ()> {
+            if self.export_only.get() {
+                return Err(());
+            }
             let obj = self.obj();
             self.save.popdown();
 
@@ -283,7 +335,12 @@ mod imp {
 
                 tracing::debug!("Saving changes …");
                 let written = self
-                    .save(original_file.clone(), tmp_file.clone(), cancellable.clone())
+                    .save(
+                        original_file.clone(),
+                        tmp_file.clone(),
+                        None,
+                        cancellable.clone(),
+                    )
                     .await;
                 tracing::debug!("Image written: {written}");
 
@@ -358,6 +415,7 @@ mod imp {
             &self,
             current_file: gio::File,
             new_file: gio::File,
+            format: Option<Format>,
             cancellable: gio::Cancellable,
         ) -> bool {
             let obj = self.obj();
@@ -365,14 +423,27 @@ mod imp {
             obj.edit_crop().apply_crop();
 
             self.set_saving_status(Some(gettext("Editing Image")));
-            let mut editor = glycin::Editor::new(current_file);
-            editor.cancellable(cancellable.clone());
-
             if let Some(operations) = obj.operations() {
                 tracing::debug!("Computing edited image.");
-                let result = match editor.edit().await {
-                    Ok(editable_image) => editable_image.apply_complete(&operations).await,
-                    Err(err) => Err(err),
+                let result = if let Some(format) = format {
+                    match obj.edit_crop().image().full_texture() {
+                        Some(texture) => {
+                            format
+                                .encode(texture, operations.clone(), cancellable.clone())
+                                .await
+                        }
+                        None => Err(glycin::Error::other("Missing full-resolution image")),
+                    }
+                } else {
+                    let mut editor = glycin::Editor::new(current_file);
+                    editor.cancellable(cancellable.clone());
+                    match editor.edit().await {
+                        Ok(image) => image
+                            .apply_complete(&operations)
+                            .await
+                            .map(|edit| edit.data().to_vec()),
+                        Err(err) => Err(err),
+                    }
                 };
                 match result {
                     Err(err) if err.is_cancelled() => {
@@ -386,19 +457,18 @@ mod imp {
                             ErrorType::Loader,
                         )
                     }
-                    Ok(edit) => {
+                    Ok(data) => {
                         tracing::debug!("Saving edited image to '{}'", new_file.uri());
                         self.set_saving_status(Some(gettext("Saving Image")));
 
-                        // TODO: Clone might be avoidable
-                        let data = edit.data().to_vec();
+                        // Replace a destination symlink itself, never the AVIF it may point to.
+                        let flags = if format.is_some() {
+                            gio::FileCreateFlags::REPLACE_DESTINATION
+                        } else {
+                            gio::FileCreateFlags::NONE
+                        };
                         let save_result = gio::CancellableFuture::new(
-                            new_file.replace_contents_future(
-                                data,
-                                None,
-                                true,
-                                gio::FileCreateFlags::NONE,
-                            ),
+                            new_file.replace_contents_future(data, None, true, flags),
                             cancellable,
                         )
                         .await;
@@ -470,6 +540,8 @@ mod imp {
             self.save.set_sensitive(enabled);
             obj.action_set_enabled("edit.save-overwrite", enabled & self.can_trash.get());
             obj.action_set_enabled("edit.save-copy", enabled);
+            obj.action_set_enabled("edit.export-jpeg", enabled && self.export_only.get());
+            obj.action_set_enabled("edit.export-png", enabled && self.export_only.get());
         }
     }
 }
@@ -531,7 +603,12 @@ impl LpEditWindow {
 
             dialog.add_response("cancel", &gettext("Cancel"));
             dialog.add_response("discard", &gettext("Discard"));
-            dialog.add_response("save", &gettext("Save"));
+            if self.imp().export_only.get() {
+                dialog.add_response("jpeg", &gettext("Save as _JPEG…"));
+                dialog.add_response("png", &gettext("Save as _PNG…"));
+            } else {
+                dialog.add_response("save", &gettext("Save"));
+            }
 
             dialog.set_response_appearance("discard", adw::ResponseAppearance::Destructive);
 
@@ -544,8 +621,13 @@ impl LpEditWindow {
                     self.imp().has_unsaved_changes.replace(false);
                     glib::Propagation::Proceed
                 }
-                "save" => {
-                    if self.imp().save_overwrite().await.is_ok() {
+                "save" | "jpeg" | "png" => {
+                    let result = match res.as_str() {
+                        "jpeg" => self.imp().save_copy(Some(Format::Jpeg)).await,
+                        "png" => self.imp().save_copy(Some(Format::Png)).await,
+                        _ => self.imp().save_overwrite().await,
+                    };
+                    if result.is_ok() {
                         glib::Propagation::Proceed
                     } else {
                         glib::Propagation::Stop

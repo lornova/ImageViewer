@@ -1452,6 +1452,7 @@ dependencies = [
  "gettext-sys",
  "gio",
  "glycin",
+ "glycin-utils",
  "gtk4",
  "gufo",
  "gvdb-macros",

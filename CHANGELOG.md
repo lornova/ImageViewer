@@ -8,5 +8,6 @@ The first fork builds on [Loupe’s gnome-51 branch at 26a7e25](https://gitlab.g
 - Use GTK memory textures, spinners and a shortcuts window compatible with GNOME 46. Overlay the properties panel in narrow windows.
 - Follow light and dark preferences and supply accent colors for the Yaru-nvidia theme.
 - Build private Glycin loaders with AVIF and HEIC support and keep the operating system’s libheif intact.
+- Crop, rotate and flip AVIF images and save the result as a JPEG or PNG copy.
 - Use `it.lornova.ImageViewer` for desktop integration, D-Bus activation, icons and settings. Existing Loupe preferences remain separate.
 - Include a local build script, a desktop launcher and a test that checks the colors displayed from a real AVIF file.

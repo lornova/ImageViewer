@@ -15,6 +15,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+pub mod export;
 pub mod preview;
 
 use std::sync::Arc;

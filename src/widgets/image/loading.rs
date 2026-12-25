@@ -19,6 +19,7 @@
 use decoder::DecoderError;
 
 use super::*;
+use crate::editing::export::Format;
 use crate::widgets::LpEditWindow;
 
 impl imp::LpImage {
@@ -296,17 +297,25 @@ impl imp::LpImage {
     async fn check_editable(&self) {
         let obj = self.obj();
 
-        if let Some(mime_type) = obj.metadata().mime_type()
-            && let Ok(supported_formats) = glycin::config::Config::cached()
-                .await
-                .editor(&mime_type.as_str().into())
-            && LpEditWindow::REQUIRED_OPERATIONS
-                .iter()
-                .all(|x| supported_formats.operations().contains(x))
-        {
-            self.editable.set(true);
-            obj.notify_editable();
+        let config = glycin::config::Config::cached().await;
+        let editable = if obj.export_only() {
+            [Format::Jpeg, Format::Png].into_iter().all(|format| {
+                config
+                    .editor(&format.mime_type().into())
+                    .is_ok_and(|c| c.is_creator())
+            })
+        } else {
+            obj.metadata().mime_type().is_some_and(|mime| {
+                config.editor(&mime.as_str().into()).is_ok_and(|c| {
+                    LpEditWindow::REQUIRED_OPERATIONS
+                        .iter()
+                        .all(|x| c.operations().contains(x))
+                })
+            })
         };
+        if self.editable.replace(editable) != editable {
+            obj.notify_editable();
+        }
     }
 }
 

@@ -52,6 +52,14 @@ impl imp::LpImage {
 }
 
 impl LpImage {
+    pub fn full_texture(&self) -> Option<gdk::Texture> {
+        self.imp().frame_buffer.load().full_texture()
+    }
+
+    pub fn export_only(&self) -> bool {
+        self.metadata().mime_type().as_deref() == Some("image/avif")
+    }
+
     pub fn set_operations(
         &self,
         operations: Option<Arc<glycin::Operations>>,
