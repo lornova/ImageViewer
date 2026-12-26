@@ -729,6 +729,8 @@ impl LpImageWindow {
         // Actions that are enabled if the image is shown
         const ACTIONS_SHOWN: &[Action] = &[
             Action::SetBackground,
+            Action::SaveAs,
+            Action::Resize,
             Action::Print,
             Action::RotateCw,
             Action::RotateCcw,

@@ -224,75 +224,11 @@ mod imp {
                 old_cancellable.cancel();
             }
 
-            let file_dialog = gtk::FileDialog::new();
-            if let Some(format) = format {
-                let filter = gtk::FileFilter::new();
-                filter.add_mime_type(format.mime_type());
-                let filters = gio::ListStore::new::<gtk::FileFilter>();
-                filters.append(&filter);
-                file_dialog.set_filters(Some(&filters));
-                file_dialog.set_default_filter(Some(&filter));
-            }
-            if let (Some(parent), Some(basename)) = (current_file.parent(), current_file.basename())
-                && let Some(stem) = basename.file_stem()
-            {
-                let extension = format
-                    .map(|f| std::ffi::OsStr::new(f.extension()))
-                    .or_else(|| basename.extension());
-                for i in 1..=20 {
-                    let mut name = stem.to_os_string();
-                    // Translators: Filename suffix, {} is replaced by a number
-                    name.push(ngettext(" (Edited)", " (Edited {})", i));
-                    if let Some(ext) = extension {
-                        name.push(".");
-                        name.push(ext);
-                    }
-                    let file = parent.child(name);
-                    if i == 20
-                        || file
-                            .query_info_future(
-                                gio::FILE_ATTRIBUTE_STANDARD_NAME,
-                                gio::FileQueryInfoFlags::NONE,
-                                glib::Priority::DEFAULT,
-                            )
-                            .await
-                            .is_err()
-                    {
-                        file_dialog.set_initial_file(Some(&file));
-                        break;
-                    }
-                }
-            }
-
-            let new_file = file_dialog
-                .save_future(obj.try_window().as_ref())
-                .await
-                .map_err(|err| {
-                    if !err.matches(gtk::DialogError::Dismissed)
-                        && !err.matches(gtk::DialogError::Cancelled)
-                    {
-                        obj.window_show_error(
-                            &gettext("Failed to Save Image"),
-                            &err.to_string(),
-                            ErrorType::General,
-                        );
-                    }
-                })?;
-            if let Some(format) = format
-                && (new_file.equal(&current_file)
-                    || !new_file
-                        .basename()
-                        .is_some_and(|name| format.matches(&name)))
-            {
-                let message = match format {
-                    Format::Jpeg => {
-                        gettext("Choose a different file with a .jpg or .jpeg extension.")
-                    }
-                    Format::Png => gettext("Choose a different file with a .png extension."),
-                };
-                obj.window_show_toast(&message, adw::ToastPriority::High);
-                return Err(());
-            }
+            let new_file = obj
+                .try_window()
+                .ok_or(())?
+                .choose_copy(&current_file, format, true)
+                .await?;
 
             if !self
                 .save(current_file, new_file.clone(), format, cancellable)

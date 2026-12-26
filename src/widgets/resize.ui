@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <object class="AdwDialog" id="dialog">
+    <property name="title" translatable="yes">Resize</property>
+    <property name="width-request">320</property>
+    <property name="height-request">200</property>
+    <property name="content-width">440</property>
+    <property name="content-height">466</property>
+    <property name="child">
+      <object class="GtkBox">
+        <property name="orientation">vertical</property>
+        <style><class name="resize-dialog"/></style>
+        <child>
+          <object class="GtkScrolledWindow">
+            <property name="hscrollbar-policy">never</property>
+            <property name="propagate-natural-height">true</property>
+            <property name="vexpand">true</property>
+            <property name="child">
+              <object class="GtkBox" id="form">
+                <property name="orientation">vertical</property>
+                <property name="spacing">20</property>
+                <property name="margin-top">22</property>
+                <property name="margin-bottom">20</property>
+                <property name="margin-start">22</property>
+                <property name="margin-end">22</property>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label" translatable="yes">Resize</property>
+                    <property name="xalign">0</property>
+                    <style><class name="title-2"/></style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkGrid" id="dimensions">
+                    <property name="row-spacing">12</property>
+                    <property name="column-spacing">12</property>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">_Unit</property>
+                        <property name="use-underline">true</property>
+                        <property name="mnemonic-widget">unit</property>
+                        <property name="xalign">0</property>
+                        <style><class name="heading"/></style>
+                        <layout><property name="column">0</property><property name="row">0</property></layout>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkDropDown" id="unit">
+                        <property name="model">
+                          <object class="GtkStringList">
+                            <items>
+                              <item translatable="yes">Pixels</item>
+                              <item translatable="yes">Percentage</item>
+                            </items>
+                          </object>
+                        </property>
+                        <layout><property name="column">1</property><property name="row">0</property></layout>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="width_label">
+                        <property name="use-underline">true</property>
+                        <property name="mnemonic-widget">width</property>
+                        <property name="xalign">0</property>
+                        <property name="hexpand">true</property>
+                        <layout><property name="column">0</property><property name="row">1</property></layout>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkEntry" id="width">
+                        <property name="width-chars">8</property>
+                        <property name="max-length">12</property>
+                        <property name="input-purpose">number</property>
+                        <property name="hexpand">true</property>
+                        <property name="activates-default">true</property>
+                        <layout><property name="column">1</property><property name="row">1</property></layout>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="height_label">
+                        <property name="use-underline">true</property>
+                        <property name="mnemonic-widget">height</property>
+                        <property name="xalign">0</property>
+                        <layout><property name="column">0</property><property name="row">2</property></layout>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkEntry" id="height">
+                        <property name="width-chars">8</property>
+                        <property name="max-length">12</property>
+                        <property name="input-purpose">number</property>
+                        <property name="activates-default">true</property>
+                        <layout><property name="column">1</property><property name="row">2</property></layout>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="spacing">10</property>
+                        <child>
+                          <object class="GtkBox">
+                            <property name="width-request">16</property>
+                            <property name="height-request">46</property>
+                            <property name="valign">center</property>
+                            <style><class name="link-bracket"/></style>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkToggleButton" id="linked">
+                            <property name="icon-name">aspect-link-symbolic</property>
+                            <property name="active">true</property>
+                            <property name="valign">center</property>
+                            <property name="tooltip-text" translatable="yes">Keep aspect ratio</property>
+                            <style><class name="resize-link"/></style>
+                          </object>
+                        </child>
+                        <layout><property name="column">2</property><property name="row">1</property><property name="row-span">2</property></layout>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox">
+                    <property name="spacing">18</property>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="orientation">vertical</property>
+                        <property name="spacing">8</property>
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="label" translatable="yes">File _format</property>
+                            <property name="use-underline">true</property>
+                            <property name="mnemonic-widget">format</property>
+                            <property name="xalign">0</property>
+                            <style><class name="heading"/></style>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkDropDown" id="format">
+                            <property name="width-request">108</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkBox" id="quality_box">
+                        <property name="orientation">vertical</property>
+                        <property name="spacing">8</property>
+                        <property name="hexpand">true</property>
+                        <child>
+                          <object class="GtkBox">
+                            <property name="spacing">8</property>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="label" translatable="yes">_Quality</property>
+                                <property name="use-underline">true</property>
+                                <property name="mnemonic-widget">quality</property>
+                                <style><class name="heading"/></style>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkLabel" id="quality_label">
+                                <property name="ellipsize">end</property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkScale" id="quality">
+                            <property name="vexpand">true</property>
+                            <property name="round-digits">0</property>
+                            <property name="adjustment">
+                              <object class="GtkAdjustment">
+                                <property name="lower">1</property>
+                                <property name="upper">100</property>
+                                <property name="value">80</property>
+                                <property name="step-increment">1</property>
+                                <property name="page-increment">10</property>
+                              </object>
+                            </property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkGrid" id="summary">
+                    <property name="row-spacing">10</property>
+                    <property name="column-spacing">10</property>
+                    <style><class name="card"/><class name="resize-summary"/></style>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">Current</property>
+                        <property name="xalign">0</property>
+                        <style><class name="heading"/></style>
+                        <layout><property name="column">0</property><property name="row">0</property></layout>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">New</property>
+                        <property name="xalign">0</property>
+                        <style><class name="heading"/></style>
+                        <layout><property name="column">0</property><property name="row">1</property></layout>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox">
+            <property name="homogeneous">true</property>
+            <property name="spacing">12</property>
+            <style><class name="resize-actions"/></style>
+            <child>
+              <object class="GtkButton" id="save">
+                <property name="label" translatable="yes">_Save</property>
+                <property name="use-underline">true</property>
+                <property name="sensitive">false</property>
+                <style><class name="suggested-action"/></style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="cancel">
+                <property name="label" translatable="yes">_Cancel</property>
+                <property name="use-underline">true</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </property>
+    <child>
+      <object class="AdwBreakpoint">
+        <condition>max-height: 455sp</condition>
+        <setter object="form" property="spacing">10</setter>
+        <setter object="form" property="margin-top">12</setter>
+        <setter object="form" property="margin-bottom">8</setter>
+        <setter object="dimensions" property="row-spacing">8</setter>
+        <setter object="summary" property="row-spacing">6</setter>
+      </object>
+    </child>
+  </object>
+</interface>

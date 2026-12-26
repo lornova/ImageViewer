@@ -72,6 +72,17 @@ impl imp::LpImage {
 }
 
 impl LpImage {
+    /// Use the final orientation even if the rotation animation is still running.
+    pub fn display_orientation(&self) -> Orientation {
+        let rotation = self
+            .imp()
+            .rotation_target
+            .get()
+            .try_into()
+            .unwrap_or_else(|_| self.metadata().orientation().rotate());
+        Orientation::new(self.mirrored(), rotation)
+    }
+
     /// Set rotation and mirroring to the state would have after loading
     pub fn reset_rotation(&self) {
         tracing::debug!("Resetting rotation");

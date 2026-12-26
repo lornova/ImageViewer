@@ -69,6 +69,10 @@ pub enum Action {
     Open,
     #[strum(to_string = "win.open-with")]
     OpenWith,
+    #[strum(to_string = "win.save-as")]
+    SaveAs,
+    #[strum(to_string = "win.resize")]
+    Resize,
     #[strum(to_string = "win.print")]
     Print,
     #[strum(to_string = "win.copy-image")]
@@ -222,6 +226,20 @@ impl Action {
                     });
                 }
 
+                Action::SaveAs => {
+                    klass.install_action_async(&action, None, |win, _, _| async move {
+                        win.save_as().await;
+                    });
+                }
+
+                Action::Resize => {
+                    klass.install_action(&action, None, |win, _, _| {
+                        if let Some(image) = win.image_view().current_image() {
+                            crate::widgets::resize::present(win, &image);
+                        }
+                    });
+                }
+
                 Action::Print => {
                     klass.install_action(&action, None, move |win, _, _| {
                         win.print();
@@ -354,6 +372,10 @@ impl Action {
             Action::OpenWith => &[(
                 Key::o,
                 &[ModifierType::CONTROL_MASK, gdk::ModifierType::SHIFT_MASK],
+            )],
+            Action::SaveAs => &[(
+                Key::s,
+                &[ModifierType::CONTROL_MASK, ModifierType::SHIFT_MASK],
             )],
             Action::Print => &[(Key::p, &[ModifierType::CONTROL_MASK])],
             Action::SetBackground => &[(Key::F8, &[ModifierType::CONTROL_MASK])],

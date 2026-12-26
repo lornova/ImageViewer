@@ -17,6 +17,14 @@
         <attribute name="action">win.open-with</attribute>
       </item>
       <item>
+        <attribute name="label" translatable="yes">Save _As…</attribute>
+        <attribute name="action">win.save-as</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Resize…</attribute>
+        <attribute name="action">win.resize</attribute>
+      </item>
+      <item>
         <attribute name="label" translatable="yes">_Print…</attribute>
         <attribute name="action">win.print</attribute>
       </item>

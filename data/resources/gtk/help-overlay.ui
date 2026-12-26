@@ -35,6 +35,12 @@
             </child>
             <child>
               <object class="GtkShortcutsShortcut">
+                <property name="title" translatable="yes" context="shortcut window">Save As</property>
+                <property name="accelerator">&lt;Ctrl&gt;&lt;Shift&gt;S</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkShortcutsShortcut">
                 <property name="title" translatable="yes" context="shortcut window">Set as Background</property>
                 <property name="accelerator">&lt;Ctrl&gt;F8</property>
               </object>
@@ -296,12 +302,6 @@
               <object class="GtkShortcutsShortcut">
                 <property name="title" translatable="yes" context="shortcut window">Replace Original</property>
                 <property name="accelerator">&lt;Ctrl&gt;S</property>
-              </object>
-            </child>
-            <child>
-              <object class="GtkShortcutsShortcut">
-                <property name="title" translatable="yes" context="shortcut window">Save As</property>
-                <property name="accelerator">&lt;Ctrl&gt;&lt;Shift&gt;S</property>
               </object>
             </child>
             <child>

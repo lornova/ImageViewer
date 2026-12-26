@@ -29,6 +29,8 @@ mod image_window;
 mod print;
 mod print_preview;
 mod properties_view;
+mod resize;
+mod save_copy;
 mod shy_bin;
 mod sliding_view;
 mod window;

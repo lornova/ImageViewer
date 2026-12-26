@@ -37,9 +37,14 @@ ImageViewer uses its own application ID and preferences under `it.lornova.ImageV
 | View photos | AVIF, HEIC, JPEG, PNG, WebP, TIFF and more |
 | View animations and vectors | GIF, APNG and SVG |
 | Crop, rotate and flip | JPEG and PNG, plus AVIF with export to JPEG or PNG |
+| Resize a copy | JPEG, PNG, TIFF or BMP output |
 | Color handling | ICC conversion to sRGB. GTK 4.14 limits HDR and wide-gamut display. |
 
-After editing an AVIF, press **Ctrl+S** and choose **Save as JPEG** or **Save as PNG**. The original AVIF stays unchanged. PNG preserves transparency. JPEG uses a white background. Both formats save a single frame without the original photo metadata.
+To save a copy without editing, choose **Save As…** from the main menu or press **Ctrl+Shift+S**. Choose JPEG or PNG and a destination. Saving an unchanged JPEG or PNG in its original format preserves the file contents, including metadata.
+
+Choose **Resize…** from the main menu to set dimensions in pixels or as percentages of the original. The chain button keeps the aspect ratio fixed until you turn it off. JPEG quality starts at 80%. PNG, TIFF and BMP use lossless encoding and show a fixed 100%. The **New** row shows the dimensions and encoded file size of the copy before you save it.
+
+After editing an AVIF, press **Ctrl+S** and choose **Save as JPEG** or **Save as PNG**. The original AVIF stays unchanged. Format conversions save a single frame without the original photo metadata. PNG preserves transparency and JPEG uses a white background.
 
 Editing HEIC files and viewing JPEG XL are currently unsupported. The native build has been tested on Ubuntu 24.04.5 LTS on ARM64 with X11. See [build and test notes](docs/build.md) for the automated AVIF check and troubleshooting.
 
